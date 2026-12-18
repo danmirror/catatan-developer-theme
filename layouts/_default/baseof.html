@@ -1,260 +1,119 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id" data-theme="light" data-bs-theme="light">
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ .Title }} - {{ .Site.Title }}</title>
-    <link rel="icon" type="image/png" href="{{ .Site.BaseURL }}images/logo_144.png">
 
-    <meta name="description" content="{{ .Params.description | default .Site.Params.description }}">
+    {{- /* Pasang tema sebelum halaman digambar supaya tidak berkedip putih. */}}
+    <script>
+        (function () {
+            try {
+                var stored = localStorage.getItem("theme");
+                var theme = stored === "dark" || stored === "light"
+                    ? stored
+                    : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+                document.documentElement.setAttribute("data-theme", theme);
+                document.documentElement.setAttribute("data-bs-theme", theme);
+            } catch (e) { /* biarkan nilai bawaan */ }
+        })();
+    </script>
+
+    <link rel="icon" type="image/png" href="{{ "images/logo_144.png" | relURL }}">
+    <meta name="theme-color" content="#0f181e" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+
+    <meta name="description" content="{{ .Description | default .Site.Params.description }}">
     <meta name="keywords"
-      content="{{ with .Params.keywords }}
+      content="{{ with .Keywords }}
         {{ delimit . ", " }}
       {{ else }}
         {{ delimit .Site.Params.keywords ", " }}
       {{ end }}">
 
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="canonical" href="{{ .Permalink }}">
-
     <meta name="google-site-verification" content="3F0e2wpPxjmFV_LGmvEPN1b1RLAl8VK7sOdoAKcQP6w" />
 
     <!-- Open Graph for Social Media -->
     <meta property="og:title" content="{{ .Title }}">
-    <meta property="og:description" content="{{ .Params.description | default .Site.Params.description }}">
+    <meta property="og:description" content="{{ .Description | default .Site.Params.description }}">
     <meta property="og:url" content="{{ .Permalink }}">
-    <meta property="og:type" content="website">
-    <meta property="og:image" content="{{ .Params.featuredImage | absURL  }}">
-
+    <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+    <meta property="og:site_name" content="{{ .Site.Title }}">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:image" content="{{ .Params.featuredImage | absURL }}">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ .Title }}">
-    <meta name="twitter:description" content="{{ .Params.description | default .Site.Params.description }}">
-    <meta name="twitter:image" content="{{ .Params.featuredImage | absURL  }}">
+    <meta name="twitter:description" content="{{ .Description | default .Site.Params.description }}">
+    <meta name="twitter:image" content="{{ .Params.featuredImage | absURL }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+
+    {{ if .IsPage }}{{ partial "meta.html" . }}{{ end }}
 
     {{ block "load_paginator" . }}{{ end }}
     {{ partial "assets.html" . }}
 
     <script>
+        // Hilangkan pemegang tempat begitu gambar selesai dimuat.
         function image_loaded(img) {
-            setTimeout(() => {
-                img.classList.add('loaded');
-                const container = img.parentElement; // Get the parent div of the image
-                container.classList.remove('loading-image');
-
-                container.classList.remove('size0');
-                container.classList.remove('size1');
-                container.classList.remove('size2');
-            }, 50); // 5000 milliseconds = 5 seconds
-
+            img.classList.add('loaded');
+            const container = img.parentElement;
+            if (!container) return;
+            container.classList.remove('loading-image', 'size0', 'size1', 'size2', 'size3');
         }
     </script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8268065824874419"
-        crossorigin="anonymous"></script>
-    {{ partial "meta.html" . }}
 </head>
 
 <body>
+    <a class="skip-link" href="#main-content">Lewati ke konten</a>
+
     <header class="fixed-top theme-header">
         <div class="container">
-            {{ partialCached "navbar.html" . .IsHome }}
+            {{ partialCached "navbar.html" . .Section }}
         </div>
     </header>
-    <main class="flex-fill mb-5">
 
+    {{ block "progress" . }}{{ end }}
+
+    <main id="main-content" class="flex-fill mb-5">
         {{ block "main" . }}{{ end }}
     </main>
 
     {{ partial "footer.html" . }}
 
-
-    <modal>
-        <!-- Modal -->
-        <div class="modal fade" id="searchpage" tabindex="-1" aria-labelledby="searchpage" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="input-group mb-3">
-                            <input type="text" class="form-control" aria-label="Sizing example input"
-                                aria-describedby="inputGroup-sizing-default" placeholder="Search..." id="searchInput">
-                        </div>
-                        <ul id="results"></ul>
-                    </div>
-
+    <!-- Modal pencarian -->
+    <div class="modal fade" id="searchpage" tabindex="-1" aria-labelledby="searchpageLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <label class="search-field" for="searchInput">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" aria-hidden="true">
+                            <path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z" />
+                        </svg>
+                        <span class="visually-hidden" id="searchpageLabel">Cari tulisan</span>
+                        <input type="search" id="searchInput" placeholder="Cari tulisan, perintah, atau error…"
+                               autocomplete="off" spellcheck="false">
+                    </label>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                    <ul id="results"></ul>
+                </div>
+                <div class="search-footer">
+                    <span><kbd>&uarr;</kbd><kbd>&darr;</kbd> pilih</span>
+                    <span><kbd>Enter</kbd> buka</span>
+                    <span><kbd>Esc</kbd> tutup</span>
                 </div>
             </div>
         </div>
-    </modal>
-
-
-
-    <script src="https://cdn.jsdelivr.net/npm/fuse.js/dist/fuse.basic.min.js" defer></script>
-    
-    <script>
-
-        const btn = document.getElementById("theme-toggle");
-        const icon = document.getElementById("theme-icon");
-
-        const sunIcon = `
-<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3">
-    <path d="M440-800v-120h80v120h-80Zm0 760v-120h80v120h-80Zm360-400v-80h120v80H800Zm-760 0v-80h120v80H40Zm708-252-56-56 70-72 58 58-72 70ZM198-140l-58-58 72-70 56 56-70 72Zm564 0-70-72 56-56 72 70-58 58ZM212-692l-72-70 58-58 70 72-56 56Zm268 452q-100 0-170-70t-70-170q0-100 70-170t170-70q100 0 170 70t70 170q0 100-70 170t-170 70Zm0-80q67 0 113.5-46.5T640-480q0-67-46.5-113.5T480-640q-67 0-113.5 46.5T320-480q0 67 46.5 113.5T480-320Zm0-160Z"/>
-</svg>
-`;
-
-        const moonIcon = `
-<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3">
-  <path d="M480-120q-150 0-255-105T120-480q0-118 66-211t174-130q-20 44-30 89t-10 94q0 150 105 255t255 105q49 0 94-10t89-30q-37 108-130 174T480-120Z"/>
-</svg>
-`;
-
-        const themes = ["light", "dark"];
-        let current = localStorage.getItem("theme") || "light";
-
-        if (current === "light") {
-            icon.innerHTML = moonIcon;
-        } else {
-            icon.innerHTML = sunIcon;
-        }
-
-        // set awal
-        document.body.className = current;
-        document.querySelectorAll(".theme-box").forEach(el => {
-            el.classList.add(current);
-        });
-        document.querySelectorAll(".theme-header").forEach(el => {
-            el.classList.add(current);
-        });
-
-        document.querySelectorAll(".theme-description").forEach(el => {
-            el.classList.add(current);
-        });
-
-        document.querySelectorAll(".theme-description-1").forEach(el => {
-            el.classList.add(current);
-        });
-        document.querySelectorAll(".theme-list").forEach(el => {
-            el.classList.add(current);
-        });
-
-        document.querySelectorAll(".theme-article").forEach(el => {
-            el.classList.add(current);
-        });
-
-        document.querySelectorAll("th").forEach(el => {
-            el.classList.add(current);
-        });
-
-        btn.addEventListener("click", () => {
-            // hapus theme lama dari semua .theme-box
-            document.querySelectorAll(".theme-box").forEach(el => {
-                el.classList.remove(current);
-            });
-            document.querySelectorAll(".theme-header").forEach(el => {
-                el.classList.remove(current);
-            });
-            document.querySelectorAll(".theme-description").forEach(el => {
-                el.classList.remove(current);
-            });
-            document.querySelectorAll(".theme-description-1").forEach(el => {
-                el.classList.remove(current);
-            });
-            document.querySelectorAll(".theme-list").forEach(el => {
-                el.classList.remove(current);
-            });
-            document.querySelectorAll(".theme-article").forEach(el => {
-                el.classList.remove(current);
-            });
-            document.querySelectorAll("th").forEach(el => {
-                el.classList.remove(current);
-            });
-
-            // ganti ke theme baru
-            let index = themes.indexOf(current);
-            index = (index + 1) % themes.length;
-            current = themes[index];
-
-            if (current === "light") {
-                icon.innerHTML = moonIcon;
-            } else {
-                icon.innerHTML = sunIcon;
-            }
-
-
-            document.body.className = current;
-            document.querySelectorAll(".theme-box").forEach(el => {
-                el.classList.add(current);
-            });
-            document.querySelectorAll(".theme-header").forEach(el => {
-                el.classList.add(current);
-            });
-            document.querySelectorAll(".theme-description").forEach(el => {
-                el.classList.add(current);
-            });
-            document.querySelectorAll(".theme-description-1").forEach(el => {
-                el.classList.add(current);
-            });
-            document.querySelectorAll(".theme-list").forEach(el => {
-                el.classList.add(current);
-            });
-            document.querySelectorAll(".theme-article").forEach(el => {
-                el.classList.add(current);
-            });
-            document.querySelectorAll("th").forEach(el => {
-                el.classList.add(current);
-            });
-
-            localStorage.setItem("theme", current);
-        });
-
-
-        fetch('/index.json')
-            .then(res => res.json())
-            .then(data => {
-                const fuse = new Fuse(data, { keys: ['title', 'content'], threshold: 0.3 });
-                const input = document.getElementById('searchInput');
-                const resultsList = document.getElementById('results');
-
-                input.addEventListener('input', () => {
-                    const result = fuse.search(input.value);
-                    resultsList.innerHTML = '';
-                    result.forEach(({ item }) => {
-                        const li = document.createElement('li');
-                        li.innerHTML = `<a href="${item.permalink}">${item.title}</a>`;
-                        resultsList.appendChild(li);
-                    });
-                });
-            });
-
-
-        // focus
-        const searchModal = document.getElementById('searchpage');
-        const searchInput = document.getElementById('searchInput');
-
-        searchModal.addEventListener('shown.bs.modal', function () {
-            searchInput.focus();
-        });
-
-
-
-    </script>
-
-
-    <!-- <script type="application/ld+json">
-        {
-          "@context": "https://schema.org",
-          "@type": "WebPage",
-          "name": "{{ .Title }}",
-          "description": "{{ .Params.description | default .Site.Params.description }}",
-          "url": "{{ .Permalink }}"
-        }
-
-    </script>
-    <script type='text/javascript' src='//pl25257896.profitablecpmrate.com/f3/55/d7/f355d730aa282d2c3ba3c5c700c739fe.js'></script> -->
-
+    </div>
 </body>
 
 </html>

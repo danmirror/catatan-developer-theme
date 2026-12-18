@@ -1,0 +1,19 @@
+{{- /* Kartu postingan dipakai di beranda, daftar, dan "kategori serupa". */ -}}
+{{- $page := . -}}
+<article class="theme-box post-card">
+  <a href="{{ $page.RelPermalink }}">
+    {{- with $page.Params.banner }}
+    <div class="image-container card-media loading-image size2">
+      <img src="{{ . }}" alt="" loading="lazy" decoding="async" onload="image_loaded(this)">
+    </div>
+    {{- end }}
+    <div class="post-card-body">
+      <h3 class="title-card">{{ $page.Title | default "Tanpa judul" }}</h3>
+      <p class="post-excerpt">{{ $page.Summary | plainify | truncate 180 }}</p>
+      <div class="post-meta">
+        {{- with $page.Date }}<span>{{ time.Format "02 Jan 2006" . }}</span><i class="sep"></i>{{ end }}
+        <span>{{ $page.ReadingTime }} menit baca</span>
+      </div>
+    </div>
+  </a>
+</article>

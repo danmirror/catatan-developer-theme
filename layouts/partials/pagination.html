@@ -1,10 +1,10 @@
 {{ if gt .Paginator.TotalPages 1 }}
-  <nav>
+  <nav class="pagination-nav" aria-label="Navigasi halaman">
     {{ with .Paginator.Prev }}
-      <a class="btn btn-success text-white" href="{{ relLangURL .URL }}" rel="prev">« Previous</a>
+      <a class="btn btn-success" href="{{ relLangURL .URL }}" rel="prev">&larr; Sebelumnya</a>
     {{ end }}
     {{ with .Paginator.Next }}
-      <a class="btn btn-success text-white Pagination--right" href="{{ relLangURL .URL }}" rel="next">Next »</a>
+      <a class="btn btn-success Pagination--right" href="{{ relLangURL .URL }}" rel="next">Berikutnya &rarr;</a>
     {{ end }}
   </nav>
 {{ end }}

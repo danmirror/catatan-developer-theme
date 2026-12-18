@@ -1,63 +1,27 @@
 {{ define "main" }}
 
-{{ $context := dict "page" . "level" 1 "isdateshown" false }}
-
 <div class="container">
-	<div class="container mb-5">
-		<h5 class="title">{{ .Title }} </h5>
+	<div class="section-head mb-4">
+		<h2 class="title">{{ .Title }}</h2>
 		<h2>Mau membaca tentang apa nih?</h2>
-		<h5 class="description-title theme-description">Temukan materi yang cocok dengan kamu!</h5>
+		<p class="description-title theme-description mb-0">Temukan materi yang cocok dengan kamu!</p>
 	</div>
 
 	<div class="row">
-		<div class="col-sm-8 mb-5">
-			
+		<div class="col-lg-8 mb-5">
 			<div class="row">
-				
-				{{ $length := len .Paginator.Pages }}
-				{{ range $index, $page := .Paginator.Pages }}
-				<div class="col-lg-6 zoom-effect-list">
-					<article class="shadow  p-3 my-4 rounded theme-box">
-						<a class="" href="{{ $page.RelPermalink }}">
-						{{ $context := dict "page" . "level" 2 "isdateshown" true }}
-						
-						{{ with .Markup "home" }}
-							{{ with .Render }}
-								{{ if site.Params.summaries }}
-									{{ if $page.Params.banner }}
-										<div class="image-container loading-image size2">
-											<img src="{{ $page.Params.banner }}" alt="Banner for {{ $page.Params.Title }}" class="rounded" style="max-width: 900px; width: 100%; height: auto;" onload="image_loaded(this)"/>
-										</div>
-										
-										
-									{{ end }}
-									<h5 class=" title-card my-3 theme-description">
-										 {{ $context.page.Title }}
-									</h5>
-									<div class="description-card-1 theme-description-1">
-										<p> {{ .Summary.Text | plainify | truncate 200 }} </p>
-									</div>
-									
-								{{ else }}
-									{{ .Content }}
-								{{ end }}
-							{{ end }}
-						{{ end }}
-
-						</a>
-					</article>
-					{{ if add $index 1 | ne $length | and site.Params.divider }}
-						<div class="Divider"></div>
-					{{ end }}
+				{{ range .Paginator.Pages }}
+				<div class="col-md-6 mb-4 reveal">
+					{{ partial "post-card.html" . }}
 				</div>
 				{{ end }}
+			</div>
 
-				{{ partial "pagination.html" . }}
-			</div>	
+			{{ partial "pagination.html" . }}
 		</div>
-		
-		<div class="col-sm-4">
-		{{partial "ads.html" .}}
+
+		<div class="col-lg-4">
+			{{ partial "ads.html" . }}
 		</div>
 	</div>
 </div>

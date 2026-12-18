@@ -1,24 +1,14 @@
-{{ $styles := slice }}
-{{ range readDir "themes/catatan-developer-theme/assets/css" }}
-  {{ if eq (path.Ext .Name) ".css" }}
-    {{ $style := resources.Get (printf "css/%s" .Name) | resources.Minify | resources.Fingerprint }}
-    {{ $styles = $styles | append $style }}
-  {{ end }}
-{{ end }}
+{{- /* Urutan dibuat eksplisit: bootstrap dulu, style.css menimpanya. */ -}}
+{{- range slice "css/bootstrap.min.css" "css/style.css" }}
+  {{- with resources.Get . }}
+    {{- $style := . | resources.Minify | resources.Fingerprint }}
+    <link rel="stylesheet" href="{{ $style.RelPermalink }}">
+  {{- end }}
+{{- end }}
 
-{{ range $styles }}
-  <link rel="stylesheet" href="{{ .RelPermalink }}">
-{{ end }}
-
-
-{{ $scripts := slice }}
-{{ range readDir "themes/catatan-developer-theme/assets/js" }}
-  {{ if eq (path.Ext .Name) ".js" }}
-    {{ $script := resources.Get (printf "js/%s" .Name) | resources.Minify | resources.Fingerprint }}
-    {{ $scripts = $scripts | append $script }}
-  {{ end }}
-{{ end }}
-
-{{ range $scripts }}
-  <script src="{{ .RelPermalink }}"></script>
-{{ end }}
+{{- range slice "js/bootstrap.js" "js/site.js" }}
+  {{- with resources.Get . }}
+    {{- $script := . | resources.Minify | resources.Fingerprint }}
+    <script defer src="{{ $script.RelPermalink }}"></script>
+  {{- end }}
+{{- end }}

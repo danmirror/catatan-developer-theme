@@ -1,6 +1,6 @@
 baseURL: https://example.org/
 title: catatan-developer
-languageCode: en-US
+locale: en-US
 theme: catatan-developer-theme
 
 params:
@@ -35,16 +35,19 @@ pagination:
   
 menu:
   main:
-    - name: Tutorials
+    - name: Tutorial
       pageRef: /tutorial
       weight: 1
-    - name: Issues
+    - name: Issue
       pageRef: /issue
       weight: 2
-    # - name: About
-    #   pageRef: /about
-    #   weight: 3
-    - name: Author
-      pageRef: /author
+    - name: Kategori
+      pageRef: /categories
       weight: 3
+    - name: Penulis
+      pageRef: /author
+      weight: 4
+    - name: Tentang
+      pageRef: /about
+      weight: 5
 

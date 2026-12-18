@@ -1,51 +1,36 @@
 {{ define "main" }}
 
 <div class="container">
-    <div class="container mb-4">
-        <h5 class="title">{{ .Title }} </h5>
+    <div class="section-head mb-4">
+        <h2 class="title">{{ .Title }}</h2>
         <h2>Kenalan yuk sama para penulis</h2>
-        <h5 class="description-title theme-description">Ini adalah orang-orang di balik tulisan kita!</h5>
+        <p class="description-title theme-description mb-0">Ini adalah orang-orang di balik tulisan kita!</p>
     </div>
+
     <div class="row">
-        <div class="col-sm-8 mb-5">
-            {{ if .Sections }}
-            <div class="row row-cols-2 row-cols-sm-2 g-3">
+        <div class="col-lg-8 mb-5">
+            <div class="row">
                 {{ range .Sections }}
-                <div class="zoom-effect-list">
-
-                    <a href="{{ .RelPermalink }}">
-                        <div class="shadow p-3 rounded theme-box">
-                            <div class="row text-center text-md-start">
-
-                                <!-- IMAGE -->
-                                <div class="col-12 col-sm-4 col-md-auto d-flex justify-content-center mb-3 mb-sm-0">
-                                    <div class="image-container loading-image size0">
-                                        <img src="{{ .Params.banner }}" alt="Banner for {{ .Title }}" class="rounded"
-                                            style="width:120px;height:120px;" onload="image_loaded(this)" />
-                                    </div>
-                                </div>
-
-                                <!-- TEXT -->
-                                <div class="col-12 col-sm-8 col-md px-4">
-                                    <h6 class="title-card theme-description">
-                                        {{ .Params.author }}
-                                    </h6>
-                                    <div class="description-card-2 theme-description-1">
-                                        {{ .Params.description }}
-                                    </div>
-                                </div>
-
+                <div class="col-md-6 mb-3 reveal">
+                    <a href="{{ .RelPermalink }}" class="d-block h-100">
+                        <div class="theme-box post-card category-card">
+                            {{ with .Params.banner }}
+                            <div class="image-container card-thumb loading-image size0">
+                                <img src="{{ . }}" alt="" loading="lazy" decoding="async" onload="image_loaded(this)" />
+                            </div>
+                            {{ end }}
+                            <div>
+                                <h3 class="title-card mb-1">{{ .Params.author }}</h3>
+                                <p class="description-card-2 theme-description-1 mb-0">{{ .Description }}</p>
                             </div>
                         </div>
                     </a>
-
                 </div>
                 {{ end }}
             </div>
-            {{ end }}
         </div>
-        <div class="col-sm-4">
-            {{partial "ads.html" .}}
+        <div class="col-lg-4">
+            {{ partial "ads.html" . }}
         </div>
     </div>
 </div>

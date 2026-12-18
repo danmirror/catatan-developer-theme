@@ -1,32 +1,40 @@
+{{ define "progress" }}
+<div class="read-progress" aria-hidden="true"><span></span></div>
+{{ end }}
+
 {{ define "main" }}
+
+{{ $hasToc := gt (len .Fragments.Identifiers) 2 }}
 
 <div class="container">
 	<div class="row">
-		<div class="col-sm-8 mb-5">
-			<article class="shadow p-4 theme-article rounded">
-				<p class="title-post"> <a href="{{.Site.BaseURL }}author/{{.Params.linked }}">{{.Params.author }}</a>,
-					{{ dateFormat "02 Jan 2006" .Params.date }}</p>
+		<div class="col-lg-8 mb-5">
+			<article class="theme-article p-4 p-md-5">
 
-
-				<h2 class="my-3 theme-description">
-					{{ if .Title }}
-					{{ .Title }}
-					{{ else }}
-					Untitled Post
-					{{ end }}
-				</h2>
-				{{ .Content }}
-				<br>
-				<hr>
-				<tags>
-					{{ $tags := .Params.tags }}
-					{{ range $index, $tag := $tags }}
-
-					<a class=" rounded " href="{{ "/tags/" | relURL }}{{ $tag | urlize }}">#{{ $tag }}</a>
-					{{ if ne (add $index 1) (len $tags) }}{{ end }}
-					{{ end }}
+				<header class="post-header">
+					<p class="post-byline">
+						{{- with .Params.author }}
+						<a href="{{ printf "author/%s" $.Params.linked | relURL }}">{{ . }}</a>
+						<i class="sep"></i>
+						{{- end }}
+						{{- with .Date }}<span>{{ time.Format "02 Jan 2006" . }}</span><i class="sep"></i>{{ end }}
+						<span>{{ .ReadingTime }} menit baca</span>
 					</p>
+					<h1 class="post-title">{{ .Title | default "Tanpa judul" }}</h1>
+				</header>
+
+				<div class="prose">
+					{{ .Content }}
+				</div>
+
+				{{ with .Params.tags }}
+				<hr class="mt-5 mb-4">
+				<tags>
+					{{ range . }}
+					<a href="{{ "/tags/" | relURL }}{{ . | urlize }}">#{{ . }}</a>
+					{{ end }}
 				</tags>
+				{{ end }}
 
 			</article>
 
@@ -34,79 +42,43 @@
 			{{ partial "comments.html" . }}
 			{{ end }}
 
-
-			<h2 class="mb-3 mt-5 theme-description">
-				Kategori yang serupa
-			</h2>
-			{{ $allPages := slice }}
-
+			{{ $related := slice }}
 			{{ range .GetTerms "categories" }}
 			{{ range .Pages }}
-			{{ if and (ne .Permalink $.Permalink) (not (in $allPages .)) }}
-			{{ $allPages = $allPages | append . }}
+			{{ if and (ne .Permalink $.Permalink) (not (in $related .)) }}
+			{{ $related = $related | append . }}
 			{{ end }}
 			{{ end }}
 			{{ end }}
 
-			{{ if gt (len $allPages) 0 }}
+			{{ with $related }}
+			<div class="section-head mt-5 mb-4">
+				<h2 class="title">Terkait</h2>
+				<h2>Kategori yang serupa</h2>
+			</div>
 			<div class="row">
-
-				{{ $length := len $allPages }}
-
-				{{ range $index, $page := $allPages }}
-				<div class="col-sm-6 my-3 zoom-effect-list">
-					<article class="shadow p-4 rounded theme-box">
-						<a class="description-card-1" href="{{ $page.RelPermalink }}">
-
-							{{ $context := dict "page" $page "level" 2 "isdateshown" true }}
-
-							{{ with $page.Markup "home" }}
-							{{ with .Render }}
-							{{ if site.Params.summaries }}
-
-							{{ if $page.Params.banner }}
-							<div class="image-container loading-image size2">
-								<img src="{{ $page.Params.banner }}" alt="Banner for {{ $page.Title }}" class="rounded"
-									style="max-width: 900px; width: 100%; height: auto;" onload="image_loaded(this)" />
-							</div>
-							{{ end }}
-
-							<h5 class="title-card theme-description my-3">
-								{{ $page.Title }}
-							</h5>
-
-							<div class="description-card-1 theme-description-1">
-								<p>{{ .Summary.Text | plainify | truncate 500 }}</p>
-							</div>
-
-							{{ else }}
-							{{ .Content }}
-							{{ end }}
-							{{ end }}
-							{{ end }}
-
-						</a>
-					</article>
-
-					{{ if add $index 1 | ne $length | and site.Params.divider }}
-					<div class="Divider"></div>
-					{{ end }}
+				{{ range first 4 . }}
+				<div class="col-md-6 mb-4 reveal">
+					{{ partial "post-card.html" . }}
 				</div>
 				{{ end }}
-
 			</div>
 			{{ end }}
 
-			
-
-
-			<!-- {{ if site.Config.Services.Disqus.Shortname }}
-				{{ template "_internal/disqus.html" . }}
-			{{ end }} -->
-
 		</div>
-		<div class="col-sm-4">
-			{{partial "ads.html" .}}
+
+		<div class="col-lg-4">
+			{{- /* Daftar isi harus jadi anak TERAKHIR kolom ini.
+			       Slot AdSense diberi position oleh skrip Google, sehingga kalau
+			       ia berada setelah .toc ia akan naik dan menutupi daftar isi
+			       yang sticky. */ -}}
+			{{ partial "ads.html" . }}
+			{{ if $hasToc }}
+			<nav class="toc" aria-label="Daftar isi">
+				<p class="toc-title">Daftar isi</p>
+				{{ .TableOfContents }}
+			</nav>
+			{{ end }}
 		</div>
 	</div>
 </div>

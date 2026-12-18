@@ -1,3 +1,6 @@
-<div class="image-container loading-image size2" style="display: flex; justify-content: center; align-items: center;" >
-    <img src="{{ .Get "src" }}" alt="{{ .Get "alt" }}" style="max-width: {{ .Get "width" | default "900px" }}; width: 100%; height: auto;" class="my-3 rounded" onload="image_loaded(this)"/>
-</div>
+{{- /* {{< image src="..." alt="..." width="..." >}} */ -}}
+<figure class="image-container loading-image size2" style="max-width: {{ .Get "width" | default "900px" }};">
+    <img src="{{ .Get "src" }}" alt="{{ .Get "alt" }}" loading="lazy" decoding="async"
+         onload="image_loaded(this)" />
+    {{- with .Get "caption" }}<figcaption>{{ . }}</figcaption>{{ end }}
+</figure>

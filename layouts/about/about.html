@@ -1,21 +1,18 @@
 {{ define "main" }}
 <div class="container">
   <div class="row">
-    <div class="col-sm-8 mb-5">
-      <article class="shadow p-3">
-        <h2 class="my-3">
-          {{ if .Title }}
-              {{ .Title }}
-          {{ else }}
-              Untitled Post
-          {{ end }}
-        </h2>
+    <div class="col-lg-8 mb-5">
+      <article class="theme-article p-4 p-md-5">
+        <header class="post-header">
+          <h1 class="post-title">{{ .Title | default "Tanpa judul" }}</h1>
+        </header>
+        <div class="prose">
           {{ .Content }}
-       
+        </div>
       </article>
     </div>
-    <div class="col-sm-4">
-        {{partial "ads.html" .}}
+    <div class="col-lg-4">
+      {{ partial "ads.html" . }}
     </div>
   </div>
 </div>
