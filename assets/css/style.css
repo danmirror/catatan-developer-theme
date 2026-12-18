@@ -1416,7 +1416,8 @@ tbody tr:hover td {
 /* Gambar di dalam artikel */
 .prose .image-container {
     max-width: var(--measure);
-    margin: 1.75rem 0;
+    /* auto kiri-kanan: gambar yang lebih sempit dari kolom tetap di tengah */
+    margin: 1.75rem auto;
     background: transparent;
 }
 
