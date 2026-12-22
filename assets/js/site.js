@@ -247,7 +247,19 @@
             el.classList.add("is-pending");
         });
 
-        var show = function (el) {
+        /* Jeda antar elemen yang masuk layar bersamaan. Tanpa ini, tiga kartu
+           yang sejajar dalam satu baris muncul serempak dan terbaca sebagai
+           halaman menggambar ulang, bukan sebagai animasi. */
+        var REVEAL_STAGGER = 85;
+        var REVEAL_STAGGER_MAX = 5;
+
+        var show = function (el, delay) {
+            delay = delay || 0;
+
+            if (delay) {
+                el.style.transitionDelay = delay + "ms";
+            }
+
             el.classList.add("is-in");
             el.classList.remove("is-pending");
 
@@ -257,6 +269,7 @@
                bisa tersangkut setengah transparan, apa pun yang terjadi. */
             window.setTimeout(function () {
                 el.classList.remove("is-in");
+                el.style.transitionDelay = "";
                 /* Pastikan transisi benar-benar sampai di nilai akhir, tidak
                    peduli apakah jam animasi browser sempat berjalan. */
                 if (el.getAnimations) {
@@ -264,15 +277,27 @@
                         try { anim.finish(); } catch (e) { /* animasi tak terbatas */ }
                     });
                 }
-            }, 700);
+            }, 700 + delay);
         };
 
         var revealObserver = new IntersectionObserver(function (entries, obs) {
-            entries.forEach(function (entry) {
-                if (entry.isIntersecting) {
-                    show(entry.target);
-                    obs.unobserve(entry.target);
-                }
+            /* Elemen yang masuk dalam satu panggilan observer dianggap satu
+               rombongan, lalu diurutkan atas-ke-bawah dan kiri-ke-kanan supaya
+               jedanya mengikuti urutan baca, bukan urutan DOM. */
+            var batch = entries.filter(function (entry) {
+                return entry.isIntersecting;
+            }).map(function (entry) {
+                var box = entry.boundingClientRect;
+                return { el: entry.target, top: Math.round(box.top / 24), left: box.left };
+            });
+
+            batch.sort(function (a, b) {
+                return a.top - b.top || a.left - b.left;
+            });
+
+            batch.forEach(function (item, i) {
+                show(item.el, Math.min(i, REVEAL_STAGGER_MAX) * REVEAL_STAGGER);
+                obs.unobserve(item.el);
             });
         }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
 
@@ -295,7 +320,9 @@
         if (window.matchMedia) {
             var printMq = window.matchMedia("print");
             var revealAll = function () {
-                Array.prototype.forEach.call(revealTargets, show);
+                Array.prototype.forEach.call(revealTargets, function (el) {
+                    show(el, 0);
+                });
             };
             window.addEventListener("beforeprint", revealAll);
             if (printMq.addEventListener) {
@@ -333,6 +360,113 @@
         window.addEventListener("scroll", onHeroScroll, { passive: true });
         window.addEventListener("resize", onHeroScroll, { passive: true });
         updateHero();
+    }
+
+    /* ----------------------------------------------------------------------
+       Header mengangkat diri saat halaman digulir
+       Kelas .is-scrolled hanya menambah bayangan dan menegaskan latar, jadi
+       tanpa JS header tetap tampil benar — cuma rata saja.
+       ---------------------------------------------------------------------- */
+
+    var siteHeader = document.querySelector(".theme-header");
+
+    if (siteHeader) {
+        var headerTicking = false;
+
+        var updateHeader = function () {
+            siteHeader.classList.toggle("is-scrolled", window.scrollY > 8);
+            headerTicking = false;
+        };
+
+        window.addEventListener("scroll", function () {
+            if (!headerTicking) {
+                headerTicking = true;
+                window.requestAnimationFrame(updateHeader);
+            }
+        }, { passive: true });
+
+        updateHeader();
+    }
+
+    /* ----------------------------------------------------------------------
+       Angka statistik hero berhitung naik saat pertama muncul
+       Nilai akhirnya sudah tertulis di HTML, jadi kalau skrip ini gagal
+       dimuat angkanya tetap benar — animasi hanya lapisan tambahan.
+       ---------------------------------------------------------------------- */
+
+    var counters = document.querySelectorAll(".hero-stats [data-count-to]");
+
+    if (counters.length && !reduceMotion) {
+        var COUNT_DURATION = 2000;
+        var COUNT_STAGGER = 190;
+
+        /* .hero-stats sendiri baru selesai naik di sekitar 450 ms (lihat
+           animation-delay heroRise di style.css). Tanpa jeda ini, angkanya
+           sudah berhitung selagi bloknya masih transparan. */
+        var COUNT_START_DELAY = 450;
+
+        /* Tetap pangkat tiga. Pangkat yang lebih tinggi justru memperpendek
+           gerak yang TERLIHAT: karena angkanya dibulatkan, kurva yang terlalu
+           curam sudah mengunci nilai akhir jauh sebelum durasinya habis.
+           Dengan pangkat tiga, kenaikan terakhir jatuh di sekitar 80% durasi
+           dan jarak antar angka terakhir ±170 ms — cukup renggang untuk
+           terbaca sebagai mengendap, bukan terpotong. */
+        var easeOutCubic = function (t) {
+            return 1 - Math.pow(1 - t, 3);
+        };
+
+        var runCounter = function (el, delay) {
+            var target = parseInt(el.getAttribute("data-count-to"), 10);
+            if (!isFinite(target) || target <= 0) { return; }
+
+            var finish = function () {
+                el.textContent = String(target);
+            };
+
+            el.textContent = "0";
+
+            window.setTimeout(function () {
+                var start = null;
+
+                var step = function (now) {
+                    if (start === null) { start = now; }
+                    var progress = Math.min(1, (now - start) / COUNT_DURATION);
+                    el.textContent = String(Math.round(easeOutCubic(progress) * target));
+                    if (progress < 1) {
+                        window.requestAnimationFrame(step);
+                    } else {
+                        finish();
+                    }
+                };
+
+                window.requestAnimationFrame(step);
+
+                /* Jaring pengaman: apa pun yang terjadi dengan jam animasi
+                   browser, angka akhirnya harus tetap benar. */
+                window.setTimeout(finish, COUNT_DURATION + 400);
+            }, delay);
+        };
+
+        var startCounters = function () {
+            Array.prototype.forEach.call(counters, function (el, i) {
+                runCounter(el, COUNT_START_DELAY + i * COUNT_STAGGER);
+            });
+        };
+
+        if ("IntersectionObserver" in window) {
+            var countObserver = new IntersectionObserver(function (entries, obs) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        obs.disconnect();
+                        startCounters();
+                    }
+                });
+            }, { threshold: 0.4 });
+
+            countObserver.observe(counters[0].parentNode.parentNode);
+        } else {
+            startCounters();
+        }
     }
 
     /* ----------------------------------------------------------------------

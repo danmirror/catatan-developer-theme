@@ -225,7 +225,15 @@ hr {
     background: var(--header-bg);
     -webkit-backdrop-filter: saturate(180%) blur(14px);
     backdrop-filter: saturate(180%) blur(14px);
-    border-bottom: 1px solid var(--header-border);
+    border-bottom: 1px solid transparent;
+    transition: border-color .25s var(--ease), box-shadow .25s var(--ease);
+}
+
+/* Dipasang site.js begitu halaman digulir lebih dari 8px. Saat masih di
+   puncak, header menyatu dengan hero; setelah itu ia terangkat dari konten. */
+.theme-header.is-scrolled {
+    border-bottom-color: var(--header-border);
+    box-shadow: 0 8px 24px -16px rgba(5, 20, 28, .55);
 }
 
 .theme-header .navbar {
@@ -268,7 +276,7 @@ hr {
     color: var(--brand);
 }
 
-.theme-header .nav-link.active::after {
+.theme-header .nav-link::after {
     content: "";
     position: absolute;
     left: .85rem;
@@ -277,6 +285,20 @@ hr {
     height: 2px;
     border-radius: 2px;
     background: var(--brand);
+    transform: scaleX(0);
+    transform-origin: center;
+    opacity: 0;
+    transition: transform .22s var(--ease), opacity .22s var(--ease);
+}
+
+.theme-header .nav-link:hover::after {
+    transform: scaleX(.55);
+    opacity: .45;
+}
+
+.theme-header .nav-link.active::after {
+    transform: scaleX(1);
+    opacity: 1;
 }
 
 /* Tombol ikon di header (cari + ganti tema) */
@@ -489,6 +511,9 @@ hr {
     font-weight: 800;
     color: #ffffff;
     line-height: 1.1;
+    /* Lebar digit dikunci supaya angka tidak bergeser selagi berhitung. */
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
 }
 
 .hero-stats span {
@@ -1944,6 +1969,50 @@ footer .copyright {
     opacity: calc(1 - var(--hero-progress, 0) * 3);
 }
 
+/* Isi hero naik berurutan saat halaman pertama dibuka.
+
+   Sengaja memakai @keyframes, bukan kelas .is-pending + transition seperti
+   .reveal: kalau mesin animasi tidak jalan sama sekali, elemen dengan
+   `animation` tetap tampil di keadaan normalnya. Tidak ada risiko hero
+   terkunci transparan. */
+@keyframes heroRise {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hero-eyebrow,
+.title-jumbotron,
+.jumbotron .lead,
+.hero-actions,
+.hero-stats {
+    animation: heroRise .72s var(--ease) both;
+}
+
+.hero-eyebrow      { animation-delay: .05s; }
+.title-jumbotron   { animation-delay: .14s; }
+.jumbotron .lead   { animation-delay: .24s; }
+.hero-actions      { animation-delay: .34s; }
+.hero-stats        { animation-delay: .44s; }
+
+/* Halaman 404 mendapat perlakuan yang sama */
+.page-404 .code,
+.page-404 .post-title,
+.page-404 .description-title,
+.page-404 .actions-404 {
+    animation: heroRise .72s var(--ease) both;
+}
+
+.page-404 .code              { animation-delay: .05s; }
+.page-404 .post-title        { animation-delay: .16s; }
+.page-404 .description-title { animation-delay: .26s; }
+.page-404 .actions-404       { animation-delay: .36s; }
+
 @media (prefers-reduced-motion: reduce) {
     .reveal.is-pending {
         opacity: 1;
@@ -1952,6 +2021,20 @@ footer .copyright {
 
     .jumbotron .container,
     .hero-scroll-cue {
+        opacity: 1;
+        transform: none;
+    }
+
+    .hero-eyebrow,
+    .title-jumbotron,
+    .jumbotron .lead,
+    .hero-actions,
+    .hero-stats,
+    .page-404 .code,
+    .page-404 .post-title,
+    .page-404 .description-title,
+    .page-404 .actions-404 {
+        animation: none;
         opacity: 1;
         transform: none;
     }

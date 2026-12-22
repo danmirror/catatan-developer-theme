@@ -18,15 +18,15 @@
 
     <div class="hero-stats">
       <div>
-        <strong>{{ len site.RegularPages }}</strong>
+        <strong data-count-to="{{ len site.RegularPages }}">{{ len site.RegularPages }}</strong>
         <span>Tulisan</span>
       </div>
       <div>
-        <strong>{{ len site.Taxonomies.categories }}</strong>
+        <strong data-count-to="{{ len site.Taxonomies.categories }}">{{ len site.Taxonomies.categories }}</strong>
         <span>Kategori</span>
       </div>
       <div>
-        <strong>{{ len site.Taxonomies.tags }}</strong>
+        <strong data-count-to="{{ len site.Taxonomies.tags }}">{{ len site.Taxonomies.tags }}</strong>
         <span>Tag</span>
       </div>
     </div>
@@ -43,7 +43,7 @@
 
 <div class="container mt-5" id="mulai-baca">
 
-  <div class="section-head mb-4">
+  <div class="section-head mb-4 reveal">
     <h2 class="title">Kategori</h2>
     <h2>Mau membaca apa nih?</h2>
     <p class="description-title theme-description mb-0">Temukan kategori yang cocok dengan kamu!</p>
@@ -96,7 +96,7 @@
       </div>
   </div>
 
-  <div class="section-head mb-4">
+  <div class="section-head mb-4 reveal">
     <h2 class="title">Postingan</h2>
     <h2>Apa yang baru dari kami?</h2>
     <p class="description-title theme-description mb-0">Baca postingan terbaru kami!</p>
